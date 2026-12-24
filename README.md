@@ -1,6 +1,6 @@
 # Simul8:Control
 
-**Website: [simul8.sentin8.dev](https://simul8.sentin8.dev/)** - the product pages, the per-service design of record, and the security model.
+**Website: [simul.sentin8.dev](https://simul.sentin8.dev/)** - the product pages, the per-service design of record, and the security model.
 
 The simulator control plane: the simulator registry, the deterministic
 scenario registry, the simulated clock, the seeded synthetic world, the

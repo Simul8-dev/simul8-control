@@ -12,6 +12,7 @@ use crate::handlers;
 /// OpenAPI spec for the control plane.
 #[derive(OpenApi)]
 #[openapi(
+    info(title = "Simul8:Control", version = "1.0.0"),
     paths(
         handlers::health,
         handlers::get_clock,

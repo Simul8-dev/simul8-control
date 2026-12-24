@@ -1,0 +1,437 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Simul8:Control",
+    "description": "Simul8:Control - the simulator control plane: scenarios, simulated clock, seeded world, run log",
+    "license": {
+      "name": "MIT OR Apache-2.0",
+      "identifier": "MIT OR Apache-2.0"
+    },
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/clock": {
+      "get": {
+        "tags": [
+          "clock"
+        ],
+        "summary": "`GET /v1/clock` - the environment's simulated clock.",
+        "description": "# Errors\n\n401/403 authorization, 502 database failure.",
+        "operationId": "get_clock",
+        "responses": {
+          "200": {
+            "description": "The simulated clock",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clock/advance": {
+      "post": {
+        "tags": [
+          "clock"
+        ],
+        "summary": "`POST /v1/clock/advance` - move simulated time forward for this environment.",
+        "description": "# Errors\n\n401/403 authorization, 422 negative advance, 502 database failure.",
+        "operationId": "advance_clock",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdvanceClockBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The advanced clock",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "`GET /v1/health` - liveness probe.",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Service is alive"
+          }
+        }
+      }
+    },
+    "/v1/provider-configs": {
+      "get": {
+        "tags": [
+          "simulators"
+        ],
+        "summary": "`GET /v1/provider-configs` - the environment's opt-in records.",
+        "description": "# Errors\n\n401/403 authorization, 502 database failure.",
+        "operationId": "list_provider_configs",
+        "responses": {
+          "200": {
+            "description": "The provider configurations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProviderConfigRecord"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "simulators"
+        ],
+        "summary": "`POST /v1/provider-configs` - configure a simulator as a provider for this\nenvironment (the opt-in). Idempotent per `(env_id, family)`.",
+        "description": "# Errors\n\n401/403 authorization, 422 unknown family, 502 database failure.",
+        "operationId": "configure_provider",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigureProviderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The opt-in was recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderConfigRecord"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/scenarios": {
+      "get": {
+        "tags": [
+          "scenarios"
+        ],
+        "summary": "`GET /v1/scenarios` - every registered scenario for this environment.",
+        "description": "# Errors\n\n401/403 authorization, 502 database failure.",
+        "operationId": "list_scenarios",
+        "responses": {
+          "200": {
+            "description": "The scenarios"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "scenarios"
+        ],
+        "summary": "`POST /v1/scenarios` - register a deterministic scenario.",
+        "description": "# Errors\n\n401/403 authorization, 422 non-deterministic script or unknown family,\n502 database failure.",
+        "operationId": "create_scenario",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateScenarioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The scenario was created"
+          }
+        }
+      }
+    },
+    "/v1/seeds": {
+      "get": {
+        "tags": [
+          "seeds"
+        ],
+        "summary": "`GET /v1/seeds` - the seeded world rows for this environment.",
+        "description": "# Errors\n\n401/403 authorization, 502 database failure.",
+        "operationId": "list_seeds",
+        "responses": {
+          "200": {
+            "description": "The seed rows"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "seeds"
+        ],
+        "summary": "`POST /v1/seeds` - add one seeded-world row.",
+        "description": "# Errors\n\n401/403 authorization, 502 database failure.",
+        "operationId": "create_seed",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSeedRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The seed row was created"
+          }
+        }
+      }
+    },
+    "/v1/simulators": {
+      "post": {
+        "tags": [
+          "simulators"
+        ],
+        "summary": "`POST /v1/simulators` - register one simulator for this environment.",
+        "description": "# Errors\n\n401/403 authorization, 422 unknown family, 502 database failure.",
+        "operationId": "register_simulator",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterSimulatorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The simulator was registered"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AdvanceClockBody": {
+        "type": "object",
+        "description": "`POST /v1/clock/advance` body.",
+        "required": [
+          "seconds"
+        ],
+        "properties": {
+          "seconds": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The number of seconds to move simulated time forward."
+          }
+        }
+      },
+      "ClockResponse": {
+        "type": "object",
+        "description": "The simulated clock response.",
+        "required": [
+          "env_id",
+          "simulated_now",
+          "offset_seconds"
+        ],
+        "properties": {
+          "env_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The owning environment."
+          },
+          "offset_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How far simulated time has been moved from the wall clock, in seconds."
+          },
+          "simulated_now": {
+            "type": "string",
+            "description": "The instantaneous simulated time (RFC 3339)."
+          }
+        }
+      },
+      "ConfigureProviderRequest": {
+        "type": "object",
+        "description": "`POST /v1/provider-configs` body - the environment's provider configuration.",
+        "required": [
+          "family",
+          "provider_kind"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the simulator answers for this family in this environment."
+          },
+          "family": {
+            "type": "string",
+            "description": "The simulator family being configured."
+          },
+          "provider_config": {
+            "description": "The provider configuration the operator entered - the same shape the\nenvironment already configures for the real provider."
+          },
+          "provider_kind": {
+            "type": "string",
+            "description": "The provider kind the environment is configuring (e.g. `twilio`, `apns`,\n`acme_upstream`, `oidc`)."
+          }
+        }
+      },
+      "CreateScenarioRequest": {
+        "type": "object",
+        "description": "`POST /v1/scenarios` body.",
+        "required": [
+          "family",
+          "simulator",
+          "name",
+          "script"
+        ],
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "Human-readable description."
+          },
+          "family": {
+            "type": "string",
+            "description": "The family the scenario belongs to."
+          },
+          "name": {
+            "type": "string",
+            "description": "The scenario name."
+          },
+          "script": {
+            "description": "The deterministic script."
+          },
+          "simulator": {
+            "type": "string",
+            "description": "The simulator the scenario drives."
+          }
+        }
+      },
+      "CreateSeedRequest": {
+        "type": "object",
+        "description": "`POST /v1/seeds` body.",
+        "required": [
+          "kind",
+          "row"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "What kind of seed this is."
+          },
+          "row": {
+            "description": "The row's fields."
+          }
+        }
+      },
+      "ProviderConfigRecord": {
+        "type": "object",
+        "description": "One per-environment opt-in record (the simulator reads this).",
+        "required": [
+          "id",
+          "env_id",
+          "family",
+          "provider_kind",
+          "provider_config",
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the simulator answers for this family in this environment."
+          },
+          "env_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The owning environment."
+          },
+          "family": {
+            "type": "string",
+            "description": "The simulator family."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Row id."
+          },
+          "provider_config": {
+            "description": "The provider configuration the operator entered."
+          },
+          "provider_kind": {
+            "type": "string",
+            "description": "The provider kind configured."
+          }
+        }
+      },
+      "RegisterSimulatorRequest": {
+        "type": "object",
+        "description": "`POST /v1/simulators` body (registers a simulator for this environment).",
+        "required": [
+          "family",
+          "simulator"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether it starts enabled."
+          },
+          "family": {
+            "type": "string",
+            "description": "The family the simulator belongs to."
+          },
+          "simulator": {
+            "type": "string",
+            "description": "The simulator id."
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "clock",
+      "description": "The simulated clock"
+    },
+    {
+      "name": "scenarios",
+      "description": "Deterministic scenario registry"
+    },
+    {
+      "name": "seeds",
+      "description": "The seeded world"
+    },
+    {
+      "name": "simulators",
+      "description": "The simulator registry"
+    },
+    {
+      "name": "health",
+      "description": "Liveness"
+    }
+  ]
+}
