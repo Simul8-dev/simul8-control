@@ -1,0 +1,17 @@
+{
+  "vertical": "simul8",
+  "services": [
+    {
+      "service_type": "simul8:control",
+      "binary": "simul8-control",
+      "subdomain": "control",
+      "health_path": "/v1/health",
+      "exposure": "internal",
+      "start_priority": 20,
+      "telemetry_property": {
+        "slug": "control",
+        "name": "Simul8:Control Telemetry"
+      }
+    }
+  ]
+}
